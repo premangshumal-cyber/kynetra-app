@@ -27,7 +27,7 @@ public class MainActivity extends Activity {
  static final String[] LABELS={"PhD admissions","Research projects","Central government","State and UT government"};
  final ExecutorService pool=Executors.newFixedThreadPool(3);
  final Handler handler=new Handler(Looper.getMainLooper());
- final Runnable tick=new Runnable(){public void run(){refresh(true);handler.postDelayed(this,60000);}};
+ final Runnable tick=new Runnable(){public void run(){refresh(true);loadTerms();handler.postDelayed(this,60000);}};
  boolean dark,archive,visible,more; int generation=0,page=1;
  String kind="phd",query="",region="",subject="",subjectName="All subjects",detailId="";
  JSONArray terms=new JSONArray(),regions=new JSONArray(),items=new JSONArray();
@@ -35,9 +35,9 @@ public class MainActivity extends Activity {
  int bg,paper,ink,muted,line,blue,link,warn,warnBg;
  @Override public void onCreate(Bundle b){super.onCreate(b);dark=getPreferences(0).getBoolean("dark",false);
  if(b!=null){kind=b.getString("kind","phd");query=b.getString("q","");region=b.getString("region","");subject=b.getString("subject","");subjectName=b.getString("subjectName","All subjects");archive=b.getBoolean("archive");page=b.getInt("page",1);detailId=b.getString("detail","");}
- if(detailId.isEmpty())home();else detailShell();loadTerms();}
+ if(detailId.isEmpty())home();else detailShell();}
  @Override protected void onSaveInstanceState(Bundle b){super.onSaveInstanceState(b);b.putString("kind",kind);b.putString("q",query);b.putString("region",region);b.putString("subject",subject);b.putString("subjectName",subjectName);b.putBoolean("archive",archive);b.putInt("page",page);b.putString("detail",detailId);}
- @Override protected void onResume(){super.onResume();visible=true;refresh(false);handler.removeCallbacks(tick);handler.postDelayed(tick,60000);}
+ @Override protected void onResume(){super.onResume();visible=true;refresh(false);loadTerms();handler.removeCallbacks(tick);handler.postDelayed(tick,60000);}
  @Override protected void onPause(){visible=false;handler.removeCallbacks(tick);super.onPause();}
  @Override protected void onDestroy(){generation++;handler.removeCallbacks(tick);pool.shutdownNow();super.onDestroy();}
  int dp(float n){return Math.round(n*getResources().getDisplayMetrics().density);}
@@ -52,7 +52,7 @@ public class MainActivity extends Activity {
  TextView button(String s,boolean primary,Runnable action){TextView t=text(s,13,primary?Color.WHITE:link,true,false);t.setGravity(Gravity.CENTER);t.setMinHeight(dp(46));t.setPadding(dp(10),dp(10),dp(10),dp(10));t.setBackground(shape(primary?blue:paper,primary?0:line,5));t.setOnClickListener(v->action.run());t.setFocusable(true);return t;}
  void base(){palette();root=col();root.setBackgroundColor(bg);getWindow().setStatusBarColor(paper);getWindow().setNavigationBarColor(paper);
  root.setOnApplyWindowInsetsListener((v,i)->{if(Build.VERSION.SDK_INT>=30){android.graphics.Insets a=i.getInsets(WindowInsets.Type.systemBars()|WindowInsets.Type.displayCutout());v.setPadding(a.left,a.top,a.right,a.bottom);}return i;});
- getWindow().getDecorView().setSystemUiVisibility(dark?0:View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR|View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);setContentView(root);root.requestApplyInsets();
+ if(Build.VERSION.SDK_INT>=30){getWindow().setDecorFitsSystemWindows(false);}getWindow().getDecorView().setSystemUiVisibility(dark?0:View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR|View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);setContentView(root);root.requestApplyInsets();
  LinearLayout head=row();head.setBackgroundColor(paper);head.setPadding(dp(14),dp(6),dp(10),dp(6));
  ImageView logo=new ImageView(this);logo.setImageResource(R.drawable.kynetra);logo.setContentDescription("Kynetra");head.addView(logo,new LinearLayout.LayoutParams(dp(32),dp(32)));
  TextView title=text("Kynetra",18,ink,true,false);title.setPadding(dp(8),0,0,0);head.addView(title,new LinearLayout.LayoutParams(0,-2,1));title.setOnClickListener(v->goHome());
