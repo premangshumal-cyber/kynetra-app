@@ -8,7 +8,7 @@ import java.net.URL
 import java.util.concurrent.TimeUnit
 import kotlin.random.Random
 
-internal data class UpdateInfo(val code:Int,val name:String,val minimum:Int,val url:String,val sha:String,val notes:String)
+internal data class UpdateInfo(val code:Int,val name:String,val minimum:Int,val url:String,val sha:String,val notes:String,val force:Boolean)
 internal object UpdateChecks {
  private const val TTL=300_000L
  @Synchronized fun read(context:Context,force:Boolean=false):UpdateInfo {
@@ -38,7 +38,7 @@ internal object UpdateChecks {
   require(code>=1 && min in 1..code)
   val url=j.optString("apkUrl");if(url.isNotEmpty()){val u=URL(url);require(u.protocol=="https"&&u.userInfo==null&&u.host in listOf("kynetra.in","github.com"))}
   val sha=j.optString("sha256");if(url.isNotEmpty())require(sha.matches(Regex("[a-fA-F0-9]{64}")))
-  return UpdateInfo(code,j.getString("latestVersionName").take(80),min,url,sha,j.optString("releaseNotes").take(5000))
+  return UpdateInfo(code,j.getString("latestVersionName").take(80),min,url,sha,j.optString("releaseNotes").take(5000),j.optBoolean("forceUpdate",false))
  }
  fun schedule(context:Context){
   val constraints=Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()

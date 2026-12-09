@@ -39,6 +39,7 @@ class MainActivity : AppCompatActivity() {
  private val labels = listOf("PhD admissions","Research projects","Central government","State and UT government")
  private val pool = Executors.newFixedThreadPool(3)
  private lateinit var store: NoticeStore
+ private lateinit var installer: UpdateInstaller
  private var dark = false
  private var archive = false
  private var savedOnly = false
@@ -79,6 +80,7 @@ class MainActivity : AppCompatActivity() {
   installSplashScreen()
   super.onCreate(savedInstanceState)
   store = NoticeStore(this)
+  installer = UpdateInstaller(this, pool)
   UpdateChecks.schedule(this)
   savedInstanceState?.let {
    archive=it.getBoolean("archive"); savedOnly=it.getBoolean("saved"); page=it.getInt("page",1)
@@ -102,8 +104,8 @@ class MainActivity : AppCompatActivity() {
   out.putBoolean("archive",archive);out.putBoolean("saved",savedOnly);out.putInt("page",page)
   out.putString("kind",kind);out.putString("q",query);out.putString("region",region);out.putString("subject",subject);out.putString("subjectName",subjectName);out.putString("detail",detail);out.putInt("scroll",listScroll)
  }
- override fun onResume() { super.onResume(); active=true; refresh(); loadTerms(); checkUpdate() }
- override fun onPause() { active=false; generation++; super.onPause() }
+ override fun onResume() { super.onResume(); active=true; refresh(); loadTerms(); if(!installer.resume())checkUpdate() }
+ override fun onPause() { active=false; generation++; installer.pause(); super.onPause() }
  override fun onDestroy() { generation++;pool.shutdownNow();super.onDestroy() }
  private fun color(s:String)=Color.parseColor(s)
  private fun dp(n:Int)=(n*resources.displayMetrics.density+0.5f).toInt()
@@ -289,7 +291,7 @@ class MainActivity : AppCompatActivity() {
  private var updateChecking=false
  private var updateDialog: androidx.appcompat.app.AlertDialog?=null
  private fun checkUpdate(manual:Boolean=false){
-  if(updateChecking||updateDialog?.isShowing==true)return
+  if(updateChecking||updateDialog?.isShowing==true||installer.hasPending())return
   updateChecking=true
   pool.execute {
    val info=runCatching{UpdateChecks.read(this, manual)}.getOrNull()
@@ -299,11 +301,11 @@ class MainActivity : AppCompatActivity() {
     if(info==null){if(manual)Toast.makeText(this,"Unable to check updates. Try again later.",Toast.LENGTH_LONG).show();return@runOnUiThread}
     if(info.code<=BuildConfig.VERSION_CODE){if(manual)Toast.makeText(this,"You have the latest available version.",Toast.LENGTH_SHORT).show();return@runOnUiThread}
     if(info.url.isBlank()||!info.sha.matches(Regex("[a-fA-F0-9]{64}"))){if(manual)Toast.makeText(this,"No verified update package available.",Toast.LENGTH_LONG).show();return@runOnUiThread}
-    val required=BuildConfig.VERSION_CODE<info.minimum
+    val required=BuildConfig.VERSION_CODE<info.minimum||info.force
     val builder=MaterialAlertDialogBuilder(this).setTitle("Kynetra "+info.name+" is available")
-      .setMessage(info.notes+ "\n\nDownload the update from the official release page. Android checks the app signing certificate before installation.")
+      .setMessage(info.notes+ "\n\nDownload and verify the official APK before installation.")
       .setCancelable(!required)
-      .setPositiveButton("Update now"){_,_->open(info.url)}
+      .setPositiveButton("Update now"){_,_->installer.download(info)}
     if(!required)builder.setNegativeButton("Later",null) else builder.setNegativeButton("Exit"){_,_->finish()}
     updateDialog=builder.create();updateDialog?.show()
    }
