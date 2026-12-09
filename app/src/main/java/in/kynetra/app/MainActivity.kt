@@ -79,6 +79,7 @@ class MainActivity : AppCompatActivity() {
   installSplashScreen()
   super.onCreate(savedInstanceState)
   store = NoticeStore(this)
+  UpdateChecks.schedule(this)
   savedInstanceState?.let {
    archive=it.getBoolean("archive"); savedOnly=it.getBoolean("saved"); page=it.getInt("page",1)
    kind=it.getString("kind","phd"); query=it.getString("q",""); region=it.getString("region","")
@@ -101,7 +102,7 @@ class MainActivity : AppCompatActivity() {
   out.putBoolean("archive",archive);out.putBoolean("saved",savedOnly);out.putInt("page",page)
   out.putString("kind",kind);out.putString("q",query);out.putString("region",region);out.putString("subject",subject);out.putString("subjectName",subjectName);out.putString("detail",detail);out.putInt("scroll",listScroll)
  }
- override fun onResume() { super.onResume(); active=true; refresh(); loadTerms() }
+ override fun onResume() { super.onResume(); active=true; refresh(); loadTerms(); checkUpdate() }
  override fun onPause() { active=false; generation++; super.onPause() }
  override fun onDestroy() { generation++;pool.shutdownNow();super.onDestroy() }
  private fun color(s:String)=Color.parseColor(s)
@@ -177,6 +178,7 @@ class MainActivity : AppCompatActivity() {
   entry("Archived notices",R.drawable.ic_archive){archive=true;savedOnly=false;detail="";kind="";query="";region="";subject="";subjectName="All subjects";page=1;listScroll=0;screen();refresh()}
   entry("Saved notices",R.drawable.ic_bookmark){savedOnly=true;detail="";listScroll=0;screen();refresh()}
   entry("Refresh",R.drawable.ic_refresh){refresh();loadTerms()}
+  entry("Check for app updates",R.drawable.ic_refresh){checkUpdate(true)}
   entry("Visit website",R.drawable.ic_web){open(BuildConfig.BASE_URL)}
   entry("Contact",R.drawable.ic_web){open(BuildConfig.BASE_URL+"/contact")}
   entry("Privacy",R.drawable.ic_info){open(BuildConfig.BASE_URL+"/privacy")}
@@ -284,6 +286,29 @@ class MainActivity : AppCompatActivity() {
  }
  private fun renderSaved(){results.removeAllViews();val saved=bookmarks();if(saved.length()==0)add(results,text("No saved notices yet.",15,muted));saved.keys().forEach{saved.optJSONObject(it)?.let{n->card(n)}}}
  private fun share(n:JSONObject){val path=value(n,"path");val url=if(path.startsWith("/notice/")) BuildConfig.BASE_URL+path else BuildConfig.BASE_URL+"/notification/"+Uri.encode(value(n,"id"));startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,value(n,"title")+"\n"+url),"Share notification"))}
+ private var updateChecking=false
+ private var updateDialog: androidx.appcompat.app.AlertDialog?=null
+ private fun checkUpdate(manual:Boolean=false){
+  if(updateChecking||updateDialog?.isShowing==true)return
+  updateChecking=true
+  pool.execute {
+   val info=runCatching{UpdateChecks.read(this, manual)}.getOrNull()
+   runOnUiThread {
+    updateChecking=false
+    if(!active||isDestroyed||isFinishing)return@runOnUiThread
+    if(info==null){if(manual)Toast.makeText(this,"Unable to check updates. Try again later.",Toast.LENGTH_LONG).show();return@runOnUiThread}
+    if(info.code<=BuildConfig.VERSION_CODE){if(manual)Toast.makeText(this,"You have the latest available version.",Toast.LENGTH_SHORT).show();return@runOnUiThread}
+    if(info.url.isBlank()||!info.sha.matches(Regex("[a-fA-F0-9]{64}"))){if(manual)Toast.makeText(this,"No verified update package available.",Toast.LENGTH_LONG).show();return@runOnUiThread}
+    val required=BuildConfig.VERSION_CODE<info.minimum
+    val builder=MaterialAlertDialogBuilder(this).setTitle("Kynetra "+info.name+" is available")
+      .setMessage(info.notes+ "\n\nDownload the update from the official release page. Android checks the app signing certificate before installation.")
+      .setCancelable(!required)
+      .setPositiveButton("Update now"){_,_->open(info.url)}
+    if(!required)builder.setNegativeButton("Later",null) else builder.setNegativeButton("Exit"){_,_->finish()}
+    updateDialog=builder.create();updateDialog?.show()
+   }
+  }
+ }
  private fun open(url:String){
   val uri=Uri.parse(url)
   if(uri.scheme !in listOf("https","http")||uri.host.isNullOrBlank()||uri.userInfo!=null){Toast.makeText(this,"Invalid source link.",Toast.LENGTH_LONG).show();return}
