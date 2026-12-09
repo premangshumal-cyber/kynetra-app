@@ -1,4 +1,6 @@
-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="48dp" android:height="48dp" android:viewportWidth="48" android:viewportHeight="48">
- <path android:fillColor="#24449A" android:pathData="M10,0H38Q48,0 48,10V38Q48,48 38,48H10Q0,48 0,38V10Q0,0 10,0Z"/>
- <path android:fillColor="#FFFFFF" android:pathData="M14,11H20V22L30,11H37L25,24L38,37H30L20,26V37H14Z"/>
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt" android:width="48dp" android:height="48dp" android:viewportWidth="108" android:viewportHeight="108">
+ <path android:pathData="M24,0H84Q108,0 108,24V84Q108,108 84,108H24Q0,108 0,84V24Q0,0 24,0Z"><aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="18" android:startY="0" android:endX="90" android:endY="108" android:startColor="#296FDF" android:centerColor="#133FA8" android:endColor="#081F72"/></aapt:attr></path>
+ <group android:scaleX="1.12" android:scaleY="1.12" android:pivotX="54" android:pivotY="54">
+ <path android:fillColor="#FFFFFF" android:pathData="M34,30H46V51L65,30H79L57,54L79,78H65L46,57V78H34Z"/>
+ </group>
 </vector>
