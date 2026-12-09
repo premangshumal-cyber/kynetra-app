@@ -1,3 +1,4 @@
 <resources>
  <string name="app_name">Kynetra</string>
+ <string name="dark_mode">Dark mode</string>
 </resources>

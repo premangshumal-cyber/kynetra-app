@@ -183,7 +183,7 @@ class MainActivity : AppCompatActivity() {
   entry("Contact",R.drawable.ic_web){open(BuildConfig.BASE_URL+"/contact")}
   entry("Privacy",R.drawable.ic_info){open(BuildConfig.BASE_URL+"/privacy")}
   entry("Terms",R.drawable.ic_info){open(BuildConfig.BASE_URL+"/terms")}
-  val toggle=MaterialSwitch(this).apply { text="Dark mode";setTextColor(ink);minHeight=dp(48);isChecked=dark;setOnCheckedChangeListener{_,checked->if(checked!=dark){captureQuery();prefs.edit().putBoolean("dark",checked).apply();dialog.dismiss();AppCompatDelegate.setDefaultNightMode(if(checked) AppCompatDelegate.MODE_NIGHT_YES else AppCompatDelegate.MODE_NIGHT_NO)}} }
+  val toggle=MaterialSwitch(this).apply { setText(R.string.dark_mode);setTextColor(ink);minHeight=dp(48);isChecked=dark;setOnCheckedChangeListener{_,checked->if(checked!=dark){captureQuery();prefs.edit().putBoolean("dark",checked).apply();dialog.dismiss();AppCompatDelegate.setDefaultNightMode(if(checked) AppCompatDelegate.MODE_NIGHT_YES else AppCompatDelegate.MODE_NIGHT_NO)}} }
   add(sheet,toggle,10)
   val container=NestedScrollView(this).apply { addView(sheet) };dialog.setContentView(container);dialog.show()
  }
@@ -226,7 +226,7 @@ class MainActivity : AppCompatActivity() {
  private fun renderResponse(key:String,j:JSONObject,message:String){lastKey=key;lastBody=j;lastMessage=message;render(j,message)}
  private fun skeleton(){
   results.removeAllViews()
-  val loading=text("Loading notifications…",14,muted).apply { ViewCompat.setAccessibilityLiveRegion(this,View.ACCESSIBILITY_LIVE_REGION_POLITE) };add(results,loading)
+  val loading=text("Loading notifications…",14,muted).apply { ViewCompat.setAccessibilityLiveRegion(this,ViewCompat.ACCESSIBILITY_LIVE_REGION_POLITE) };add(results,loading)
   repeat(if(detail.isEmpty())3 else 1){
    val p=panel();for(width in listOf(92,65,80)){val bar=View(this).apply{background=shape(line,0,4);importantForAccessibility=View.IMPORTANT_FOR_ACCESSIBILITY_NO};val r=LinearLayout.LayoutParams((resources.displayMetrics.widthPixels*width/100-dp(48)).coerceAtLeast(dp(24)),dp(12));r.topMargin=dp(10);p.addView(bar,r)};add(results,p,10)
   }
@@ -237,7 +237,7 @@ class MainActivity : AppCompatActivity() {
  private fun date(s:String)=runCatching{LocalDate.parse(s).format(DateTimeFormatter.ofPattern("d MMM yyyy",Locale.UK))}.getOrDefault(s)
  private fun deadline(n:JSONObject)=NoticeFormat.deadline(value(n,"status"),value(n,"closes"))
  private fun urgent(n:JSONObject)=value(n,"status")=="open"&&NoticeFormat.days(value(n,"closes"))?.let{it in 0L..7L}==true
- private fun banner(message:String){if(message.isNotEmpty())add(results,text(message,14,ink,true).apply{background=shape(warning);setPadding(dp(12),dp(10),dp(12),dp(10));ViewCompat.setAccessibilityLiveRegion(this,View.ACCESSIBILITY_LIVE_REGION_POLITE)},6)}
+ private fun banner(message:String){if(message.isNotEmpty())add(results,text(message,14,ink,true).apply{background=shape(warning);setPadding(dp(12),dp(10),dp(12),dp(10));ViewCompat.setAccessibilityLiveRegion(this,ViewCompat.ACCESSIBILITY_LIVE_REGION_POLITE)},6)}
  private fun render(j:JSONObject,message:String){
   val y=scroll.scrollY
   results.removeAllViews();banner(message)
