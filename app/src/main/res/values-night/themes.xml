@@ -1,0 +1,10 @@
+<resources>
+ <style name="Theme.Kynetra" parent="Theme.Material3.DayNight.NoActionBar">
+  <item name="colorPrimary">#A8C1FF</item>
+  <item name="colorOnPrimary">#09234F</item>
+  <item name="android:windowBackground">#141B27</item>
+  <item name="android:fontFamily">sans</item>
+  <item name="android:windowLightStatusBar">false</item>
+  <item name="android:windowLightNavigationBar">false</item>
+ </style>
+</resources>

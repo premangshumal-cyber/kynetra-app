@@ -1,0 +1,15 @@
+<resources>
+ <style name="Theme.Kynetra" parent="Theme.Material3.DayNight.NoActionBar">
+  <item name="colorPrimary">#24449A</item>
+  <item name="colorOnPrimary">#FFFFFF</item>
+  <item name="android:windowBackground">#F0F2F5</item>
+  <item name="android:fontFamily">sans</item>
+  <item name="android:windowLightStatusBar">true</item>
+  <item name="android:windowLightNavigationBar">true</item>
+ </style>
+ <style name="Theme.Kynetra.Starting" parent="Theme.SplashScreen">
+  <item name="windowSplashScreenBackground">#24449A</item>
+  <item name="windowSplashScreenAnimatedIcon">@drawable/splash_k</item>
+  <item name="postSplashScreenTheme">@style/Theme.Kynetra</item>
+ </style>
+</resources>
